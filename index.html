@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>初中科學：力的探索 (Exploring Forces)</title>
+    <style>
+        :root {
+            --bg-color: #e0f7fa;
+            --panel-bg: #263238;
+            --panel-text: #ffffff;
+            --primary-color: #0288d1;
+            --accent-color: #ff9800;
+            --box-color: #8d6e63;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background-color: white;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .module {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        .module.active {
+            display: flex;
+        }
+
+        .canvas-area {
+            height: 350px;
+            position: relative;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .control-panel {
+            background-color: var(--panel-bg);
+            color: var(--panel-text);
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .teacher-tip {
+            background-color: #fff3e0;
+            color: #e65100;
+            padding: 15px 20px;
+            font-size: 15px;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        button.action-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        button.action-btn:hover {
+            background-color: #fb8c00;
+            transform: scale(1.05);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        input[type="range"] {
+            cursor: pointer;
+        }
+
+        select, input[type="number"] {
+            padding: 5px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        /* --- Module 1: Resultant Force --- */
+        .wood-box {
+            width: 100px;
+            height: 100px;
+            background-color: var(--box-color);
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.1) 10px, rgba(0,0,0,0.1) 20px);
+            border-radius: 5px;
+            position: absolute;
+            transition: transform 1s ease-in-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .vector-arrow {
+            position: absolute;
+            height: 10px;
+            background-color: #e53935;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .vector-arrow.left {
+            right: 50%;
+            transform-origin: right center;
+        }
+        .vector-arrow.left::before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            border-right: 15px solid #e53935;
+        }
+
+        .vector-arrow.right {
+            left: 50%;
+            transform-origin: left center;
+        }
+        .vector-arrow.right::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            border-left: 15px solid #e53935;
+        }
+
+        .force-label {
+            position: absolute;
+            top: -25px;
+            color: #e53935;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* --- Module 2: Friction Lab --- */
+        .floor {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            background-color: #9e9e9e;
+            transition: background-color 0.3s;
+        }
+        .f-box {
+            width: 80px;
+            height: 80px;
+            background-color: var(--box-color);
+            position: absolute;
+            bottom: 100px;
+            left: 10%;
+            transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+        }
+        .push-arrow {
+            position: absolute;
+            left: -60px;
+            width: 50px;
+            height: 10px;
+            background-color: #43a047;
+            display: none;
+        }
+        .push-arrow::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            top: -5px;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            border-left: 15px solid #43a047;
+        }
+        .status-text {
+            position: absolute;
+            top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--panel-bg);
+        }
+
+        /* --- Module 3: Lever & Moment --- */
+        .lever-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 40px;
+        }
+        .fulcrum {
+            width: 0;
+            height: 0;
+            border-left: 30px solid transparent;
+            border-right: 30px solid transparent;
+            border-bottom: 50px solid #546e7a;
+            z-index: 2;
+        }
+        .beam {
+            width: 600px;
+            height: 20px;
+            background-color: #d7ccc8;
+            border: 2px solid #8d6e63;
+            position: absolute;
+            bottom: 90px;
+            transform-origin: center center;
+            transition: transform 1s ease-in-out;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+        }
+        .weight {
+            width: 40px;
+            height: 40px;
+            background-color: #3949ab;
+            color: white;
+            position: absolute;
+            bottom: -40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: left 0.3s, background-color 0.3s;
+        }
+        .beam-center {
+            position: absolute;
+            width: 4px;
+            height: 20px;
+            background-color: red;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>初中科學：力的探索 (Exploring Forces)</h1>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('mod1', this)">1. 合力與運動 (Resultant Force)</button>
+            <button class="tab-btn" onclick="switchTab('mod2', this)">2. 摩擦力實驗室 (Friction Lab)</button>
+            <button class="tab-btn" onclick="switchTab('mod3', this)">3. 槓桿原理與力矩 (Moment of Force)</button>
+        </div>
+    </header>
+
+    <main>
+        <div id="mod1" class="module active">
+            <div class="canvas-area">
+                <div class="vector-arrow left" id="m1-arr-left"><span class="force-label" style="left: 0;" id="m1-lbl-left">0 N</span></div>
+                <div class="vector-arrow right" id="m1-arr-right"><span class="force-label" style="right: 0;" id="m1-lbl-right">0 N</span></div>
+                <div class="wood-box" id="m1-box">木箱</div>
+            </div>
+            <div class="control-panel">
+                <div class="control-group">
+                    <label>向左拉力 (Left Force)</label>
+                    <div>
+                        <button onclick="changeForce('left', -5)">-5N</button>
+                        <span id="m1-val-left" style="display:inline-block; width: 40px; text-align:center;">0</span>
+                        <button onclick="changeForce('left', 5)">+5N</button>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <button class="action-btn" onclick="executeMod1()">執行 (Execute)</button>
+                    <button onclick="resetMod1()" style="margin-top: 5px;">重設 (Reset)</button>
+                </div>
+                <div class="control-group">
+                    <label>向右拉力 (Right Force)</label>
+                    <div>
+                        <button onclick="changeForce('right', -5)">-5N</button>
+                        <span id="m1-val-right" style="display:inline-block; width: 40px; text-align:center;">0</span>
+                        <button onclick="changeForce('right', 5)">+5N</button>
+                    </div>
+                </div>
+            </div>
+            <div class="teacher-tip">
+                <strong>老師提示：</strong> 當物體受到的合力（Resultant Force）不為零時，物體的運動狀態就會改變（例如由靜止變為移動）。<br>
+                計算公式為：$F_{\text{net}} = F_{\text{right}} - F_{\text{left}}$
+            </div>
+        </div>
+
+        <div id="mod2" class="module">
+            <div class="canvas-area">
+                <div class="status-text" id="m2-status">準備就緒</div>
+                <div class="floor" id="m2-floor"></div>
+                <div class="f-box" id="m2-box">
+                    <div class="push-arrow" id="m2-arrow"></div>
+                    <span id="m2-mass-display">10 kg</span>
+                </div>
+            </div>
+            <div class="control-panel">
+                <div class="control-group">
+                    <label>地面材質 (Surface)</label>
+                    <select id="m2-surface" onchange="updateFrictionEnv()">
+                        <option value="0.1">冰面 (Ice) - 摩擦係數小</option>
+                        <option value="0.3" selected>木板 (Wood) - 摩擦係數中</option>
+                        <option value="0.6">地毯 (Carpet) - 摩擦係數大</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>物體質量 (Mass: <span id="m2-mass-val">10</span> kg)</label>
+                    <input type="range" id="m2-mass" min="5" max="50" step="5" value="10" oninput="updateFrictionEnv()">
+                </div>
+                <div class="control-group">
+                    <label>施加推力 (Applied Force: <span id="m2-force-val">0</span> N)</label>
+                    <input type="range" id="m2-force" min="0" max="400" step="10" value="0" oninput="updateFrictionEnv()">
+                </div>
+                <button class="action-btn" onclick="pushBox()">推動 (Push!)</button>
+            </div>
+            <div class="teacher-tip">
+                <strong>老師提示：</strong> 要推動物體，施加的力（Applied Force）必須大於「最大靜摩擦力」（Maximum Static Friction）。<br>
+                表面越粗糙、物體越重，所需的推力就越大！
+            </div>
+        </div>
+
+        <div id="mod3" class="module">
+            <div class="canvas-area" style="background-color: #eef2f3;">
+                <div class="status-text" id="m3-status" style="top: 10px;">天平平衡狀態：平衡</div>
+                <div class="lever-container">
+                    <div class="beam" id="m3-beam">
+                        <div class="beam-center"></div>
+                        <div class="weight" id="m3-w-left">L</div>
+                        <div class="weight" id="m3-w-right" style="background-color: #d81b60;">R</div>
+                    </div>
+                    <div class="fulcrum"></div>
+                </div>
+            </div>
+            <div class="control-panel">
+                <div class="control-group">
+                    <strong style="color: #64b5f6;">左側 (逆時針 Anti-clockwise)</strong>
+                    <label>重量 (Force: <span id="m3-fl-val">10</span> N)</label>
+                    <input type="range" id="m3-f-left" min="5" max="50" step="5" value="10" oninput="updateLever()">
+                    <label>距離支點 (Distance: <span id="m3-dl-val">2</span> m)</label>
+                    <input type="range" id="m3-d-left" min="1" max="4" step="1" value="2" oninput="updateLever()">
+                </div>
+                <div class="control-group">
+                    <button class="action-btn" onclick="checkBalance()">放手測試 (Test Balance)</button>
+                </div>
+                <div class="control-group">
+                    <strong style="color: #f06292;">右側 (順時針 Clockwise)</strong>
+                    <label>重量 (Force: <span id="m3-fr-val">10</span> N)</label>
+                    <input type="range" id="m3-f-right" min="5" max="50" step="5" value="10" oninput="updateLever()">
+                    <label>距離支點 (Distance: <span id="m3-dr-val">2</span> m)</label>
+                    <input type="range" id="m3-d-right" min="1" max="4" step="1" value="2" oninput="updateLever()">
+                </div>
+            </div>
+            <div class="teacher-tip">
+                <strong>老師提示：</strong> 槓桿要達到平衡，順時針力矩必須等於逆時針力矩 (Clockwise Moment = Anti-clockwise Moment)。<br>
+                力矩（Moment）的計算公式為：$\text{Moment} = F \times d$
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- Tab Switching Logic ---
+        function switchTab(modId, btn) {
+            document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(modId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // --- Module 1: Resultant Force ---
+        let fLeft = 0;
+        let fRight = 0;
+
+        function changeForce(side, amount) {
+            if (side === 'left') {
+                fLeft = Math.max(0, fLeft + amount);
+                document.getElementById('m1-val-left').innerText = fLeft;
+                document.getElementById('m1-arr-left').style.width = (fLeft * 4) + 'px';
+                document.getElementById('m1-lbl-left').innerText = fLeft + ' N';
+            } else {
+                fRight = Math.max(0, fRight + amount);
+                document.getElementById('m1-val-right').innerText = fRight;
+                document.getElementById('m1-arr-right').style.width = (fRight * 4) + 'px';
+                document.getElementById('m1-lbl-right').innerText = fRight + ' N';
+            }
+        }
+
+        function executeMod1() {
+            const netForce = fRight - fLeft;
+            const box = document.getElementById('m1-box');
+            // Move 3 pixels per 1N for visual effect
+            box.style.transform = `translateX(${netForce * 3}px)`;
+        }
+
+        function resetMod1() {
+            fLeft = 0; fRight = 0;
+            document.getElementById('m1-val-left').innerText = '0';
+            document.getElementById('m1-val-right').innerText = '0';
+            document.getElementById('m1-arr-left').style.width = '0px';
+            document.getElementById('m1-arr-right').style.width = '0px';
+            document.getElementById('m1-lbl-left').innerText = '0 N';
+            document.getElementById('m1-lbl-right').innerText = '0 N';
+            document.getElementById('m1-box').style.transform = 'translateX(0px)';
+        }
+
+        // --- Module 2: Friction Lab ---
+        const floorColors = {
+            "0.1": "#b3e5fc", // Ice
+            "0.3": "#deb887", // Wood
+            "0.6": "#795548"  // Carpet
+        };
+
+        function updateFrictionEnv() {
+            const mu = parseFloat(document.getElementById('m2-surface').value);
+            const mass = document.getElementById('m2-mass').value;
+            const force = document.getElementById('m2-force').value;
+            
+            // Update UI Labels
+            document.getElementById('m2-floor').style.backgroundColor = floorColors[mu];
+            document.getElementById('m2-mass-val').innerText = mass;
+            document.getElementById('m2-mass-display').innerText = mass + ' kg';
+            document.getElementById('m2-force-val').innerText = force;
+            
+            // Visual Arrow
+            const arrow = document.getElementById('m2-arrow');
+            if (force > 0) {
+                arrow.style.display = 'block';
+                arrow.style.width = (force * 0.5) + 'px';
+                arrow.style.left = -(force * 0.5 + 10) + 'px';
+            } else {
+                arrow.style.display = 'none';
+            }
+
+            // Reset box position
+            document.getElementById('m2-box').style.transform = 'translateX(0)';
+            document.getElementById('m2-status').innerText = '準備推動...';
+            document.getElementById('m2-status').style.color = 'var(--panel-bg)';
+        }
+
+        function pushBox() {
+            const mu = parseFloat(document.getElementById('m2-surface').value);
+            const mass = parseFloat(document.getElementById('m2-mass').value);
+            const force = parseFloat(document.getElementById('m2-force').value);
+            
+            // Calculate Maximum Static Friction (Assuming g = 10 m/s^2 for simplicity in junior sci)
+            const maxFriction = mu * mass * 10; 
+            const box = document.getElementById('m2-box');
+            const status = document.getElementById('m2-status');
+
+            if (force > maxFriction) {
+                // Object moves
+                box.style.transform = 'translateX(300px)';
+                status.innerText = `成功推動！ (推力 ${force}N > 最大靜摩擦力 ${maxFriction.toFixed(1)}N)`;
+                status.style.color = '#43a047';
+            } else {
+                // Object doesn't move
+                box.style.transform = 'translateX(0)';
+                // Small shake effect
+                box.style.transform = 'translateX(5px)';
+                setTimeout(() => box.style.transform = 'translateX(0)', 100);
+                
+                status.innerText = `推不動！ (推力 ${force}N ≤ 最大靜摩擦力 ${maxFriction.toFixed(1)}N)`;
+                status.style.color = '#e53935';
+            }
+        }
+
+        // --- Module 3: Lever & Moment ---
+        function updateLever() {
+            const fL = document.getElementById('m3-f-left').value;
+            const dL = document.getElementById('m3-d-left').value;
+            const fR = document.getElementById('m3-f-right').value;
+            const dR = document.getElementById('m3-d-right').value;
+
+            document.getElementById('m3-fl-val').innerText = fL;
+            document.getElementById('m3-dl-val').innerText = dL;
+            document.getElementById('m3-fr-val').innerText = fR;
+            document.getElementById('m3-dr-val').innerText = dR;
+
+            document.getElementById('m3-w-left').innerText = fL + 'N';
+            document.getElementById('m3-w-right').innerText = fR + 'N';
+
+            // Visual positioning (Beam is 600px wide, center is 300px. Each 1m = 70px)
+            document.getElementById('m3-w-left').style.left = (300 - (dL * 70) - 20) + 'px';
+            document.getElementById('m3-w-right').style.left = (300 + (dR * 70) - 20) + 'px';
+
+            // Reset beam to horizontal when adjusting
+            document.getElementById('m3-beam').style.transform = 'rotate(0deg)';
+            document.getElementById('m3-status').innerText = '按「放手測試」查看結果';
+            document.getElementById('m3-status').style.color = '#333';
+        }
+
+        function checkBalance() {
+            const fL = parseFloat(document.getElementById('m3-f-left').value);
+            const dL = parseFloat(document.getElementById('m3-d-left').value);
+            const fR = parseFloat(document.getElementById('m3-f-right').value);
+            const dR = parseFloat(document.getElementById('m3-d-right').value);
+
+            const momentAntiClock = fL * dL;
+            const momentClock = fR * dR;
+            const beam = document.getElementById('m3-beam');
+            const status = document.getElementById('m3-status');
+
+            if (momentAntiClock === momentClock) {
+                beam.style.transform = 'rotate(0deg)';
+                status.innerText = `天平平衡！ (左力矩 ${momentAntiClock} = 右力矩 ${momentClock})`;
+                status.style.color = '#43a047';
+            } else if (momentAntiClock > momentClock) {
+                beam.style.transform = 'rotate(-15deg)';
+                status.innerText = `向左傾斜！ (逆時針力矩 ${momentAntiClock} > 順時針力矩 ${momentClock})`;
+                status.style.color = '#1e88e5';
+            } else {
+                beam.style.transform = 'rotate(15deg)';
+                status.innerText = `向右傾斜！ (順時針力矩 ${momentClock} > 逆時針力矩 ${momentAntiClock})`;
+                status.style.color = '#e53935';
+            }
+        }
+
+        // Initialize positions on load
+        window.onload = () => {
+            updateLever();
+        };
+    </script>
+</body>
+</html>
